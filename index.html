@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>圣诞夜送礼｜把礼物扔进烟囱</title>
+<meta name="description" content="圣诞老人飞过屋顶，点一下扔礼物，扔进烟囱才算数。">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b1220'/%3E%3Cpath d='M32 8v7m0 0-12 40m12-40 12 40M24 31h16m-20 13h24' stroke='%23a9c2d3' stroke-width='3'/%3E%3Ccircle cx='32' cy='8' r='4' fill='%238b3f43'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1220;--bg-2:#101b2b;--snow:#dce7ef;--ice:#a9c2d3;--mute:#7890a7;--ink:#07101d;
+  --amber:#e0a54a;--amber-soft:rgba(224,165,74,.16);--line:rgba(169,194,211,.22);--gw:100%;
+  --mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--snow);font-family:var(--mono);overscroll-behavior:none}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none}
+body::before{z-index:20;background:radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(2,7,14,.28) 78%,rgba(1,4,9,.72) 100%)}
+body::after{z-index:21;opacity:.32;background:repeating-linear-gradient(to bottom,rgba(153,190,208,.09) 0,rgba(153,190,208,.09) 1px,transparent 1px,transparent 4px);mix-blend-mode:screen}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:680px;margin:0 auto;
+  padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+#hud{width:var(--gw);flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto 36px;align-items:end;gap:16px;padding:0 2px 9px}
+.stat{display:flex;flex-direction:column;line-height:1;min-width:0}
+.stat .k{font-size:9px;color:var(--mute);letter-spacing:.18em;margin-bottom:6px;white-space:nowrap}
+.stat b{font-size:30px;font-weight:700;color:var(--snow);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.stat.main{flex:1}
+.stat.main b{color:var(--amber)}
+.stat.sm b{font-size:18px;color:var(--ice)}
+.stat .sub{font-size:7px;line-height:1;color:#657b8e;letter-spacing:.12em;margin-top:6px;white-space:nowrap}
+#lives{display:flex;gap:4px;align-items:center;height:20px;padding-bottom:1px}
+#lives i{display:block;width:9px;height:13px;border:1px solid #8097a9;background:#8097a9;font-style:normal;transition:opacity .25s,background .25s;position:relative}
+#lives i::after{content:"";position:absolute;left:0;bottom:2px;width:100%;height:1px;background:var(--bg)}
+#lives i.off{opacity:.2;background:transparent}
+.icon{width:36px;height:36px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);background:rgba(8,17,29,.55)}
+.icon:hover,.icon:focus-visible{color:var(--amber);border-color:var(--amber)}
+#stage{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+#board{position:relative;isolation:isolate;border-radius:3px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px rgba(169,194,211,.3),0 0 0 7px rgba(6,13,23,.62),0 24px 70px rgba(0,0,0,.62)}
+#board::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:
+  radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(1,6,13,.38) 100%),
+  repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(146,183,201,.055) 3px,rgba(146,183,201,.055) 4px)}
+#board::after{content:"";position:absolute;left:0;right:0;top:-18%;height:16%;z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(164,207,221,.055),transparent);animation:scan 8s linear infinite}
+@keyframes scan{to{transform:translateY(760%)}}
+@media(prefers-reduced-motion:reduce){#board::after{animation:none;display:none}body::after{opacity:.2}}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+.ov{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:linear-gradient(to bottom,rgba(7,15,26,.7),rgba(8,18,31,.84));box-shadow:inset 0 0 90px rgba(0,0,0,.28)}
+.ov::before{content:"";position:absolute;left:18%;right:18%;top:9%;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.eyebrow{margin:0 0 15px;font-size:10px;letter-spacing:.22em;color:var(--ice);text-transform:uppercase}
+.ov h1{margin:0;font-family:var(--mono);font-weight:650;font-size:clamp(31px,9.2vw,43px);letter-spacing:.12em;line-height:1.18;text-shadow:0 0 22px rgba(169,194,211,.16)}
+.lead{margin:17px 0 28px;font-size:13px;line-height:1.9;color:#bacbd8;letter-spacing:.04em}
+.btn{display:block;width:min(250px,100%);height:50px;border:1px solid var(--amber);border-radius:1px;font-size:14px;font-weight:700;letter-spacing:.24em;
+  background:var(--amber);color:#111722;box-shadow:5px 5px 0 rgba(224,165,74,.16)}
+.btn:hover{background:#e5b15f}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 rgba(224,165,74,.16)}
+.fine{margin:10px 0 20px;font-size:11px;line-height:1.7;color:var(--mute);letter-spacing:.02em}
+.signal{margin:14px 0 0;font-size:10px;line-height:1.5;color:#8ea3b4;letter-spacing:.08em}
+.signal b{color:var(--amber);font-weight:500}
+.big{display:flex;align-items:baseline;gap:6px}
+.big b{font-size:70px;font-weight:700;line-height:1;color:var(--snow);font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+.big span{font-size:14px;color:var(--mute);letter-spacing:.12em}
+.rank{margin:10px 0 0;font-family:var(--mono);font-weight:600;font-size:16px;letter-spacing:.1em;color:var(--ice)}
+#note{width:var(--gw);flex:none;margin:10px 0 0;text-align:center;font-size:9px;color:#6c8295;letter-spacing:.09em;white-space:nowrap}
+@media(max-width:430px){
+  #app{padding-left:10px;padding-right:10px}
+  #hud{gap:10px;grid-template-columns:minmax(0,1fr) auto auto 32px;padding-bottom:8px}
+  .stat b{font-size:27px}.stat.sm b{font-size:17px}.stat .sub{font-size:6px;letter-spacing:.08em}
+  .icon{width:32px;height:32px}.icon svg{width:19px;height:19px}
+  .ov{padding:20px}.lead{margin:15px 0 24px;font-size:12px}.fine{font-size:10px}
+  #note{font-size:8px;letter-spacing:.045em}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="stat main"><span class="k">分数 / SIGNAL</span><b id="score">0</b><span class="sub">STATION 5 · LAST RUN</span></div>
+    <div class="stat sm"><span class="k">最高</span><b id="best">0</b></div>
+    <div class="stat"><span class="k">链路</span><span id="lives" aria-label="三次机会"><i></i><i></i><i></i></span></div>
+    <button id="btnSound" class="icon" type="button" aria-label="声音开关" aria-pressed="true"></button>
+  </header>
+  <main id="stage">
+    <div id="board">
+      <canvas id="cv" aria-label="游戏区域：点一下扔礼物"></canvas>
+      <section id="ovStart" class="ov">
+        <p class="eyebrow">零下一九度 · 雪</p>
+        <h1>圣诞夜送礼</h1>
+        <p class="lead">雪橇不会停，房子一栋栋飞过。<br>点一下扔礼物，扔进烟囱才算数。<br>漏掉三户人家就收工。</p>
+        <button id="btnStart" class="btn" type="button">出发</button>
+      </section>
+      <section id="ovOver" class="ov" hidden>
+        <p class="eyebrow" id="overTag">今晚收工</p>
+        <div class="big"><b id="overScore">0</b><span>分</span></div>
+        <p class="rank" id="overRank"></p>
+        <p class="signal" id="signal">信号已发出。 <b id="signalBest">当日最高 0</b></p>
+        <p class="fine" id="overInfo"></p>
+        <button id="btnAgain" class="btn" type="button">再送一趟</button>
+      </section>
+    </div>
+  </main>
+  <p id="note">点屏幕或按空格扔礼物 · 连续命中分数翻倍</p>
+</div>
+
+<script id="engine">
+/* ===== 规则：纯逻辑，不碰页面，可在 Node 里测试 ===== */
+const Engine = (() => {
+  'use strict';
+  const W = 360, H = 560, SX = 96, SY = 112, DROP_Y = SY + 16, G = 1500, GROUND = 520;
+  const CH = 21, COOL = 0.28, V0 = 120, VSTEP = 3.2, VMAX = 265, LIVES = 3;
+
+  class Game {
+    constructor(rand) {
+      this.rand = rand || Math.random;
+      this.houses = []; this.gifts = []; this.events = [];
+      this.score = 0; this.combo = 0; this.bestCombo = 0; this.delivered = 0; this.thrown = 0;
+      this.lives = LIVES; this.over = false; this.cool = 0; this.time = 0; this.uid = 0;
+      this.spawn(W - 40);
+    }
+    get speed() { return Math.min(VMAX, V0 + this.delivered * VSTEP); }
+    spawn(x) {
+      const r = this.rand, w = 92 + r() * 44, bodyTop = GROUND - (80 + r() * 115), roofH = 34 + r() * 16;
+      const side = r() < 0.5 ? -1 : 1, cx = x + w / 2 + side * w * (0.14 + r() * 0.12);
+      const h = { id: ++this.uid, x, w, bodyTop, roofH, cx, cy: 0, done: false, lost: false, tint: Math.floor(r() * 5), gap: 46 + r() * 96 };
+      h.cy = this.roofY(h, cx) - 30;
+      this.houses.push(h);
+      return h;
+    }
+    roofY(h, x) { return h.bodyTop - h.roofH * Math.max(0, 1 - Math.abs(x - (h.x + h.w / 2)) / (h.w / 2 + 8)); }
+    drop() {
+      if (this.over || this.cool > 0) return false;
+      this.gifts.push({ x: SX, y: DROP_Y, py: DROP_Y, vy: 60, rot: 0 });
+      this.cool = COOL; this.thrown++;
+      this.events.push({ type: 'drop' });
+      return true;
+    }
+    step(dt) {
+      if (this.over) return;
+      dt = Math.min(dt, 0.05);
+      this.time += dt; if (this.cool > 0) this.cool -= dt;
+      const dx = this.speed * dt, hs = this.houses;
+      for (const h of hs) { h.x -= dx; h.cx -= dx; }
+      const last = hs[hs.length - 1];
+      if (last.x + last.w + last.gap < W + 30) this.spawn(W + 30);
+      for (const h of hs) {
+        if (!h.done && !h.lost && h.cx < -CH) {
+          h.lost = true; this.lives--; this.combo = 0;
+          this.events.push({ type: 'miss', lives: this.lives });
+          if (this.lives <= 0) { this.over = true; this.events.push({ type: 'over' }); return; }
+        }
+      }
+      if (hs[0].x + hs[0].w < -30) hs.shift();
+
+      for (let i = this.gifts.length - 1; i >= 0; i--) {
+        const g = this.gifts[i];
+        g.py = g.y; g.vy += G * dt; g.y += g.vy * dt; g.rot += 5 * dt;
+        let gone = false;
+        for (const h of hs) {
+          const off = g.x - h.cx;
+          if (Math.abs(off) <= CH && g.py < h.cy && g.y >= h.cy) {
+            gone = true;
+            if (h.done) { this.events.push({ type: 'extra', x: h.cx, y: h.cy }); break; }
+            h.done = true; this.delivered++; this.combo++;
+            if (this.combo > this.bestCombo) this.bestCombo = this.combo;
+            const perfect = Math.abs(off) <= 6, pts = 10 * Math.min(this.combo, 5) + (perfect ? 5 : 0);
+            this.score += pts;
+            this.events.push({ type: 'hit', x: h.cx, y: h.cy, pts, perfect, combo: this.combo, id: h.id });
+            break;
+          }
+          if (g.x >= h.x - 8 && g.x <= h.x + h.w + 8 && Math.abs(off) > CH && g.y >= this.roofY(h, g.x)) {
+            gone = true; this.combo = 0;
+            this.events.push({ type: 'waste', x: g.x, y: this.roofY(h, g.x) });
+            break;
+          }
+        }
+        if (!gone && g.y >= GROUND) { gone = true; this.combo = 0; this.events.push({ type: 'waste', x: g.x, y: GROUND }); }
+        if (gone) this.gifts.splice(i, 1);
+      }
+    }
+  }
+  return { W, H, SX, SY, DROP_Y, G, GROUND, CH, Game };
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { W, H, SX, SY, GROUND, CH, Game } = Engine;
+const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+const MONO = 'ui-monospace,"Cascadia Mono",Consolas,monospace';
+const TINTS = ['#233447', '#293b4d', '#1f3042', '#2b3a44', '#263441'];
+const RANKS = [[0, '雪线信使'], [100, '低功率中继'], [300, '远端投递员'], [600, '烟囱校准员'], [1000, '极夜航线长'], [1600, '末班投递员']];
+const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+const Sfx = {
+  ctx: null, muted: store.get('xd_mute', true) !== false,
+  unlock() { if (this.muted) return; try { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); } if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  tone(f, dur, o) {
+    o = o || {}; if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const c = this.ctx, t = c.currentTime + (o.at || 0), osc = c.createOscillator(), g = c.createGain();
+      osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+      if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || 0.16, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(c.destination); osc.start(t); osc.stop(t + dur + 0.03);
+    } catch (e) {}
+  },
+  noise(dur, vol, cutoff, at) {
+    if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const c = this.ctx, t = c.currentTime + (at || 0), len = Math.ceil(c.sampleRate * dur);
+      const buffer = c.createBuffer(1, len, c.sampleRate), data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource(), filter = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = buffer; filter.type = 'lowpass'; filter.frequency.value = cutoff;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(filter); filter.connect(g); g.connect(c.destination); src.start(t);
+    } catch (e) {}
+  },
+  drop() { this.tone(170, 0.09, { to: 105, type: 'triangle', vol: 0.075 }); },
+  hit(combo, perfect) {
+    const lift = Math.min(combo - 1, 8);
+    this.tone(92 + lift * 3, 0.12, { to: 58, vol: 0.2 });
+    this.noise(0.055, 0.08, 980, 0.012);
+    this.tone(740 + lift * 55, 0.12, { type: 'square', vol: 0.024, at: 0.025 });
+    if (combo >= 3) this.tone(1320 + lift * 40, 0.2, { vol: 0.014, at: 0.055 });
+    if (perfect) this.tone(1880, 0.16, { vol: 0.018, at: 0.09 });
+  },
+  waste() { this.tone(130, 0.16, { to: 76, type: 'triangle', vol: 0.1 }); },
+  miss() { this.tone(78, 0.32, { to: 45, vol: 0.22 }); this.noise(0.08, 0.035, 240); },
+  over() { [126, 96, 72].forEach((f, i) => this.tone(f, 0.42, { to: f * 0.82, vol: 0.14, at: i * 0.18 })); }
+};
+
+let game = new Game(), state = 'ready', best = store.get('xd_best', 0) | 0, newBest = false;
+let last = 0, clock = 0, shake = 0, flash = 0, mistAcc = 0;
+const parts = [], pops = [], flakes = [], foregroundSnow = [], stars = [], mist = [], glow = new Map(), lostFx = new Map();
+
+const cv = $('cv'), ctx = cv.getContext('2d'), board = $('board'), stage = $('stage');
+let K = 1;
+function layout() {
+  const aw = stage.clientWidth, ah = stage.clientHeight; if (aw < 10 || ah < 10) return;
+  const s = Math.min(aw / W, ah / H, 1.5), cw = Math.floor(W * s), ch = Math.floor(H * s);
+  board.style.width = cw + 'px'; board.style.height = ch + 'px';
+  document.documentElement.style.setProperty('--gw', cw + 'px');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); K = cv.width / W;
+}
+(function seedSky() {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 44; i++) stars.push({ x: rnd() * W, y: rnd() * 310, r: 0.4 + rnd() * 1.05, p: rnd() * TAU });
+  for (let i = 0; i < 44; i++) flakes.push({ x: rnd() * W, y: rnd() * H, r: 0.65 + rnd() * 1.25, v: 12 + rnd() * 20, p: rnd() * TAU, depth: 0.35 + rnd() * 0.3 });
+  for (let i = 0; i < 28; i++) foregroundSnow.push({ x: rnd() * W, y: rnd() * H, r: 1.15 + rnd() * 1.75, v: 25 + rnd() * 32, p: rnd() * TAU, depth: 0.8 + rnd() * 0.35 });
+})();
+
+function burst(x, y, color, n) {
+  if (reduce) n = Math.min(n, 5);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, sp = 50 + Math.random() * 170, life = 0.4 + Math.random() * 0.35;
+    parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90, life, max: life, s: 1.6 + Math.random() * 2.6, c: i % 3 ? color : '#fff' });
+  }
+}
+function updateFx(dt) {
+  const wind = state === 'playing' ? game.speed * 0.25 : 20;
+  if (!reduce) for (const layer of [flakes, foregroundSnow]) for (const f of layer) {
+      f.y += f.v * dt; f.p += dt; f.x += (Math.sin(f.p) * 9 - wind * f.depth) * dt;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * (W + 120); }
+      if (f.x < -10) f.x = W + 10; else if (f.x > W + 10) f.x = -10;
+  }
+  if (state === 'playing' && !reduce) {
+    mistAcc += dt;
+    while (mistAcc > 0.07 && mist.length < 28) {
+      mistAcc -= 0.07;
+      mist.push({ x: SX - 30 + Math.random() * 12, y: SY + 8 + Math.random() * 16, vx: -24 - Math.random() * 24, vy: -3 + Math.random() * 8, r: 2 + Math.random() * 6, life: 0.5 + Math.random() * 0.55, max: 1.05 });
+    }
+  }
+  for (let i = mist.length - 1; i >= 0; i--) {
+    const p = mist[i]; p.life -= dt;
+    if (p.life <= 0) { mist.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 5;
+  }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; } p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  for (let i = pops.length - 1; i >= 0; i--) { pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
+  for (const [id, v] of glow) { if (v < 1) glow.set(id, Math.min(1, v + dt * 3)); }
+  for (const [id, v] of lostFx) { if (v > 0) lostFx.set(id, Math.max(0, v - dt)); else lostFx.delete(id); }
+  if (shake > 0) shake = Math.max(0, shake - dt * 30);
+  if (flash > 0) flash = Math.max(0, flash - dt * 2.5);
+}
+
+function drawHouse(h) {
+  const hc = h.x + h.w / 2, lit = glow.get(h.id) || 0;
+  const lostLight = (lostFx.get(h.id) || 0) * (0.45 + 0.55 * Math.abs(Math.sin((1 - (lostFx.get(h.id) || 0)) * 26)));
+  const wy = h.bodyTop + 18, ww = 18, wh = 22;
+  // 冷灰墙体与积雪基座
+  ctx.fillStyle = TINTS[h.tint];
+  ctx.fillRect(h.x, h.bodyTop, h.w, GROUND - h.bodyTop + 4);
+  ctx.fillStyle = 'rgba(7,15,24,.24)';
+  for (let yy = h.bodyTop + 12; yy < GROUND; yy += 16) ctx.fillRect(h.x + 3, yy, h.w - 6, 1);
+  ctx.fillStyle = 'rgba(183,207,220,.11)';
+  ctx.fillRect(h.x + 3, h.bodyTop, 1, GROUND - h.bodyTop);
+  // 门窗
+  const windowColor = h.lost
+    ? (lostLight > 0 ? 'rgba(224,165,74,' + (0.42 + lostLight * 0.58).toFixed(2) + ')' : '#0d1723')
+    : lit ? 'rgba(224,165,74,' + (0.3 + 0.7 * lit).toFixed(2) + ')' : '#162433';
+  if (lit || (h.lost && lostLight > 0)) {
+    ctx.shadowColor = '#e0a54a';
+    ctx.shadowBlur = (lit ? 13 * lit : 9 * lostLight) * K;
+  }
+  ctx.fillStyle = windowColor;
+  ctx.fillRect(h.x + 13, wy, ww, wh);
+  ctx.fillRect(h.x + h.w - 13 - ww, wy, ww, wh);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(5,12,20,.55)';
+  ctx.fillRect(h.x + 13 + ww / 2 - 1, wy, 2, wh);
+  ctx.fillRect(h.x + h.w - 13 - ww / 2 - 1, wy, 2, wh);
+  ctx.fillRect(h.x + 13, wy + wh / 2 - 1, ww, 2);
+  ctx.fillRect(h.x + h.w - 13 - ww, wy + wh / 2 - 1, ww, 2);
+  if (GROUND - h.bodyTop > 108) {
+    ctx.fillStyle = '#101a25'; ctx.fillRect(hc - 10, GROUND - 34, 20, 34);
+    ctx.fillStyle = 'rgba(169,194,211,.45)'; ctx.fillRect(hc + 5, GROUND - 19, 1.5, 3);
+  }
+  // 屋顶与厚雪
+  ctx.fillStyle = '#111a25';
+  ctx.beginPath(); ctx.moveTo(h.x - 10, h.bodyTop + 2); ctx.lineTo(hc, h.bodyTop - h.roofH); ctx.lineTo(h.x + h.w + 10, h.bodyTop + 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#c7d8e1'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(h.x - 9, h.bodyTop - 1); ctx.lineTo(hc, h.bodyTop - h.roofH - 1); ctx.lineTo(h.x + h.w + 9, h.bodyTop - 1); ctx.stroke();
+  ctx.strokeStyle = 'rgba(82,111,130,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(h.x + 3, h.bodyTop + 1); ctx.lineTo(h.x + h.w - 3, h.bodyTop + 1); ctx.stroke();
+  // 烟囱始终以冷色描边，命中后只让口沿透出火光
+  const base = game.roofY(h, h.cx) + 6;
+  ctx.fillStyle = '#263746'; ctx.fillRect(h.cx - CH - 1, h.cy + 4, CH * 2 + 2, base - h.cy);
+  ctx.fillStyle = 'rgba(169,194,211,.28)'; ctx.fillRect(h.cx - CH + 4, h.cy + 4, 1, base - h.cy - 2);
+  ctx.fillStyle = '#0a121c'; ctx.fillRect(h.cx - CH + 3, h.cy + 2, CH * 2 - 6, 5);
+  ctx.strokeStyle = 'rgba(199,216,225,.58)'; ctx.lineWidth = 1; ctx.strokeRect(h.cx - CH + 2.5, h.cy + 1.5, CH * 2 - 5, 6);
+  ctx.fillStyle = '#d1e0e7'; ctx.fillRect(h.cx - CH - 5, h.cy, 8, 5); ctx.fillRect(h.cx + CH - 3, h.cy, 8, 5);
+  if (h.done && !h.lost) {
+    const fire = 0.55 + 0.45 * Math.sin(clock * 11 + h.id);
+    ctx.fillStyle = 'rgba(224,165,74,' + (0.32 + fire * 0.35).toFixed(2) + ')';
+    ctx.fillRect(h.cx - 7, h.cy + 1, 14, 3);
+  }
+  if (!h.done && !h.lost) {
+    const a = 0.28 + 0.3 * Math.sin(clock * 4 + h.id);
+    ctx.strokeStyle = 'rgba(169,194,211,' + a.toFixed(2) + ')'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(h.cx - 5, h.cy - 12); ctx.lineTo(h.cx, h.cy - 7); ctx.lineTo(h.cx + 5, h.cy - 12); ctx.stroke();
+  }
+}
+
+function drawSnowLayer(items, alpha) {
+  ctx.fillStyle = 'rgba(215,230,238,' + alpha + ')';
+  for (const f of items) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); }
+}
+
+function drawSignalTower(x, baseY, height, phase) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(150,179,193,.62)'; ctx.lineWidth = 1; ctx.lineCap = 'butt';
+  const topW = 3, baseW = 11;
+  ctx.beginPath();
+  ctx.moveTo(x - baseW, baseY); ctx.lineTo(x - topW, baseY - height);
+  ctx.moveTo(x + baseW, baseY); ctx.lineTo(x + topW, baseY - height);
+  ctx.stroke();
+  for (let i = 1; i < 6; i++) {
+    const y = baseY - height * i / 6, half = baseW + (topW - baseW) * i / 6;
+    ctx.beginPath(); ctx.moveTo(x - half, y); ctx.lineTo(x + half, y); ctx.stroke();
+    if (i < 5) {
+      const yn = baseY - height * (i + 1) / 6, halfN = baseW + (topW - baseW) * (i + 1) / 6;
+      ctx.beginPath(); ctx.moveTo(x - half, y); ctx.lineTo(x + halfN, yn); ctx.moveTo(x + half, y); ctx.lineTo(x - halfN, yn); ctx.stroke();
+    }
+  }
+  const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(clock * 2.1 + phase));
+  const gy = baseY - height - 3;
+  const halo = ctx.createRadialGradient(x, gy, 0, x, gy, 13);
+  halo.addColorStop(0, 'rgba(151,59,62,' + (0.34 * pulse).toFixed(2) + ')');
+  halo.addColorStop(1, 'rgba(151,59,62,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, gy, 13, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(166,73,76,' + (0.58 + pulse * 0.36).toFixed(2) + ')';
+  ctx.beginPath(); ctx.arc(x, gy, 1.8, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(151,80,84,' + (0.1 + pulse * 0.12).toFixed(2) + ')'; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.arc(x, gy, 11 + pulse * 8, -2.5, -0.64); ctx.stroke();
+  ctx.restore();
+}
+
+function drawTown() {
+  const far = [
+    [0, 438, 38, 82], [35, 456, 52, 64], [84, 420, 34, 100], [116, 447, 57, 73],
+    [171, 431, 30, 89], [199, 458, 54, 62], [250, 426, 43, 94], [292, 446, 39, 74], [329, 414, 31, 106]
+  ];
+  ctx.fillStyle = '#0d1927';
+  for (const [x, y, w, h] of far) {
+    ctx.fillRect(x, y, w, h);
+    ctx.beginPath(); ctx.moveTo(x - 3, y + 1); ctx.lineTo(x + w / 2, y - 10); ctx.lineTo(x + w + 3, y + 1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(176,201,214,.23)'; ctx.fillRect(x - 2, y - 1, w + 4, 2); ctx.fillStyle = '#0d1927';
+  }
+  // 近一层矮楼剪影与屋顶积雪
+  const near = [
+    [-16, 468, 56, 54], [39, 477, 44, 45], [87, 459, 62, 63], [151, 476, 37, 46],
+    [190, 461, 57, 61], [249, 474, 44, 48], [294, 454, 70, 68], [350, 470, 34, 52]
+  ];
+  ctx.fillStyle = '#111f2d';
+  for (const [x, y, w, h] of near) {
+    ctx.fillRect(x, y, w, h);
+    ctx.beginPath(); ctx.moveTo(x - 4, y + 1); ctx.lineTo(x + w / 2, y - 12); ctx.lineTo(x + w + 4, y + 1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(197,216,225,.34)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x - 2, y - 1); ctx.lineTo(x + w / 2, y - 10); ctx.lineTo(x + w + 2, y - 1); ctx.stroke();
+    ctx.fillStyle = 'rgba(98,127,143,.32)';
+    for (let wx = x + 9; wx < x + w - 6; wx += 14) ctx.fillRect(wx, y + 18, 4, 5);
+    ctx.fillStyle = '#111f2d';
+  }
+  drawSignalTower(58, 448, 148, 0);
+  drawSignalTower(317, 447, 102, 1.7);
+  // 冷光路灯，不抢占烟囱判定
+  for (const [x, y] of [[21, GROUND], [338, GROUND]]) {
+    ctx.strokeStyle = 'rgba(116,145,160,.55)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 66); ctx.lineTo(x + 7, y - 69); ctx.stroke();
+    const lamp = ctx.createRadialGradient(x + 7, y - 67, 0, x + 7, y - 67, 17);
+    lamp.addColorStop(0, 'rgba(167,205,219,.2)'); lamp.addColorStop(1, 'rgba(167,205,219,0)');
+    ctx.fillStyle = lamp; ctx.beginPath(); ctx.arc(x + 7, y - 67, 17, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#9eb8c6'; ctx.fillRect(x + 4, y - 68, 6, 2);
+  }
+}
+
+function drawSleigh() {
+  const y = SY + (reduce ? 0 : Math.sin(clock * 3) * 3);
+  ctx.save();
+  ctx.translate(SX - 1, y);
+  ctx.shadowColor = 'rgba(173,207,221,.3)'; ctx.shadowBlur = 5;
+  // 缰绳
+  ctx.strokeStyle = 'rgba(137,166,181,.42)'; ctx.lineWidth = 0.8; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(32, -12); ctx.stroke(); ctx.setLineDash([]);
+  // 旧式雪橇车体与弯橇
+  ctx.fillStyle = '#0a131e';
+  ctx.beginPath(); ctx.moveTo(-29, -5); ctx.lineTo(12, -5); ctx.lineTo(18, 2); ctx.lineTo(9, 8); ctx.lineTo(-22, 8); ctx.lineTo(-31, 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#465f70'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-25, 1); ctx.lineTo(13, 1); ctx.stroke();
+  ctx.strokeStyle = '#0a131e'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-28, 18); ctx.lineTo(15, 18); ctx.quadraticCurveTo(28, 18, 28, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-19, 8); ctx.lineTo(-17, 18); ctx.moveTo(5, 8); ctx.lineTo(9, 12); ctx.stroke();
+  ctx.shadowBlur = 0;
+  // 一只冷色包裹，表示下一份投递
+  if (state === 'playing' && game.cool <= 0) {
+    ctx.fillStyle = '#bdd1dc'; ctx.fillRect(-23, -7, 10, 8);
+    ctx.strokeStyle = '#6e899b'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-18, -7); ctx.lineTo(-18, 1); ctx.moveTo(-23, -3); ctx.lineTo(-13, -3); ctx.stroke();
+  }
+  // 驯鹿剪影
+  ctx.translate(43, 0);
+  ctx.fillStyle = '#09121c'; ctx.strokeStyle = '#09121c'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(0, -7, 18, 7, -0.08, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 4;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(8, -10); ctx.lineTo(16, -23); ctx.lineTo(23, -24);
+  ctx.moveTo(15, -22); ctx.lineTo(30, -22);
+  ctx.moveTo(16, -13); ctx.lineTo(24, -16);
+  ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(25, -23, 8, 4.3, -0.02, 0, TAU); ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(-14, -1); ctx.lineTo(-17, 14); ctx.moveTo(-3, 0); ctx.lineTo(-4, 14);
+  ctx.moveTo(10, -1); ctx.lineTo(11, 14); ctx.moveTo(16, -4); ctx.lineTo(20, 13); ctx.moveTo(-19, -8); ctx.lineTo(-24, -12); ctx.stroke();
+  // 鹿角
+  ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(22, -27); ctx.lineTo(20, -35); ctx.lineTo(16, -38); ctx.moveTo(20, -32); ctx.lineTo(26, -37);
+  ctx.moveTo(27, -27); ctx.lineTo(31, -34); ctx.lineTo(36, -36); ctx.moveTo(31, -31); ctx.lineTo(28, -36); ctx.stroke();
+  ctx.fillStyle = '#9fb7c4'; ctx.beginPath(); ctx.arc(28, -24, 0.8, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawGift(g) {
+  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.rot);
+  ctx.fillStyle = '#a9c2d3'; ctx.fillRect(-7, -6, 14, 12);
+  ctx.fillStyle = '#536f80'; ctx.fillRect(-1.5, -6, 3, 12); ctx.fillRect(-7, -1.5, 14, 3);
+  ctx.strokeStyle = 'rgba(230,240,245,.75)'; ctx.lineWidth = 1; ctx.strokeRect(-6.5, -5.5, 13, 11);
+  ctx.restore();
+}
+
+function render() {
+  const ox = shake > 0.05 ? (Math.random() - 0.5) * shake * K : 0, oy = shake > 0.05 ? (Math.random() - 0.5) * shake * K : 0;
+  ctx.setTransform(K, 0, 0, K, ox, oy); ctx.globalAlpha = 1;
+  const sky = ctx.createLinearGradient(0, 0, 0, GROUND); sky.addColorStop(0, '#07101c'); sky.addColorStop(0.58, '#111f31'); sky.addColorStop(1, '#1a2a3a');
+  ctx.fillStyle = sky; ctx.fillRect(-10, -10, W + 20, H + 20);
+  for (const s of stars) { ctx.globalAlpha = 0.18 + 0.16 * Math.sin(clock * 1.2 + s.p); ctx.fillStyle = '#c9dce6'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#c7d5dc'; ctx.globalAlpha = 0.72; ctx.beginPath(); ctx.arc(294, 61, 22, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#aebdc5'; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(286, 54, 5, 0, TAU); ctx.arc(302, 68, 3, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.font = '6px ' + MONO; ctx.fillStyle = 'rgba(155,186,201,.27)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('··· ——— ···   /   STATION 5', 150, 24);
+  drawSnowLayer(flakes, 0.42);
+  drawTown();
+  for (const h of game.houses) drawHouse(h);
+  const ground = ctx.createLinearGradient(0, GROUND, 0, H); ground.addColorStop(0, '#c4d5de'); ground.addColorStop(1, '#6f8798');
+  ctx.fillStyle = ground; ctx.fillRect(-10, GROUND, W + 20, H - GROUND + 10);
+  ctx.fillStyle = 'rgba(78,103,119,.23)'; ctx.beginPath(); ctx.moveTo(-10, GROUND + 19); ctx.quadraticCurveTo(92, GROUND + 8, 180, GROUND + 22); ctx.quadraticCurveTo(278, GROUND + 36, 370, GROUND + 12); ctx.lineTo(370, GROUND + 20); ctx.quadraticCurveTo(250, GROUND + 47, 80, GROUND + 31); ctx.lineTo(-10, GROUND + 34); ctx.fill();
+  for (const g of game.gifts) drawGift(g);
+  ctx.fillStyle = 'rgba(213,229,236,.16)';
+  for (const p of mist) { ctx.globalAlpha = Math.max(0, p.life / p.max) * 0.55; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  drawSleigh();
+  drawSnowLayer(foregroundSnow, 0.66);
+  for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, TAU); ctx.fill(); }
+  ctx.lineJoin = 'round';
+  for (const p of pops) {
+    const t = 1 - p.life / p.max, y = p.y - t * 30;
+    ctx.globalAlpha = t < 0.7 ? 1 : Math.max(0, (1 - t) / 0.3);
+    ctx.font = '700 ' + (p.big ? 18 : 13) + 'px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,12,20,.86)'; ctx.strokeText(p.t, p.x, y);
+    ctx.fillStyle = p.c || '#dce7ef'; ctx.fillText(p.t, p.x, y);
+  }
+  ctx.globalAlpha = 1;
+  if (state === 'playing' && game.thrown === 0) {
+    ctx.font = '500 11px ' + MONO; ctx.fillStyle = 'rgba(202,220,230,.68)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('烟囱对准后，提前一点投递', W / 2, 178);
+  }
+  if (flash > 0) { ctx.fillStyle = 'rgba(129,43,49,' + (flash * 0.24).toFixed(3) + ')'; ctx.fillRect(-10, -10, W + 20, H + 20); }
+}
+
+const shown = { score: -1, best: -1, lives: -1 };
+function syncHud() {
+  const s = state === 'ready' ? 0 : game.score, l = state === 'ready' ? 3 : game.lives, b = Math.max(best, s);
+  if (s !== shown.score) { shown.score = s; $('score').textContent = s; }
+  if (b !== shown.best) { shown.best = b; $('best').textContent = b; }
+  if (l !== shown.lives) { shown.lives = l; [...$('lives').children].forEach((el, i) => el.classList.toggle('off', i >= l)); }
+}
+const rankOf = s => { let r = RANKS[0][1]; for (const [m, n] of RANKS) if (s >= m) r = n; return r; };
+
+function consume() {
+  const ev = game.events; if (!ev.length) return;
+  for (const e of ev) {
+    if (e.type === 'drop') Sfx.drop();
+    else if (e.type === 'hit') {
+      glow.set(e.id, 0.01); burst(e.x, e.y, '#e0a54a', e.perfect ? 22 : 12);
+      pops.push({ x: Math.max(30, e.x), y: e.y - 26, t: '+' + e.pts + (e.perfect ? ' 正中' : ''), life: 0.85, max: 0.85, c: e.perfect ? '#e0a54a' : '#dce7ef', big: e.perfect });
+      if (e.combo >= 3) pops.push({ x: W / 2, y: 210, t: 'CHAIN ×' + e.combo, life: 0.8, max: 0.8, c: '#e0a54a', big: true });
+      Sfx.hit(e.combo, e.perfect);
+      if (navigator.vibrate && !reduce) { try { navigator.vibrate(10); } catch (err) {} }
+    }
+    else if (e.type === 'extra') burst(e.x, e.y, '#bcd', 5);
+    else if (e.type === 'waste') { burst(e.x, e.y, '#eef3f8', 9); Sfx.waste(); }
+    else if (e.type === 'miss') {
+      flash = 1; if (!reduce) shake = 6; Sfx.miss();
+      const missed = game.houses.find(h => h.lost && !lostFx.has(h.id));
+      if (missed) lostFx.set(missed.id, 0.62);
+      pops.push({ x: 60, y: 300, t: 'SIGNAL LOST', life: 0.9, max: 0.9, c: '#b8c7d1', big: true });
+    }
+    else if (e.type === 'over') onOver();
+  }
+  ev.length = 0; syncHud();
+}
+function onOver() {
+  state = 'over'; Sfx.over();
+  const s = game.score; newBest = s > best && s > 0;
+  if (s > best) { best = s; store.set('xd_best', s); }
+  setTimeout(() => {
+    if (state !== 'over') return;
+    $('overTag').textContent = newBest ? '信号增强' : '末班结束';
+    $('overScore').textContent = s;
+    $('overRank').textContent = '「' + rankOf(s) + '」';
+    $('signalBest').textContent = '当日最高 ' + best;
+    $('overInfo').textContent = '送到 ' + game.delivered + ' 户 · 最多连中 ' + game.bestCombo;
+    $('ovOver').hidden = false;
+  }, 700);
+}
+function newGame() {
+  game = new Game(); state = 'playing'; glow.clear(); lostFx.clear(); parts.length = pops.length = mist.length = 0; shake = flash = mistAcc = 0;
+  $('ovStart').hidden = true; $('ovOver').hidden = true;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  syncHud();
+}
+function frame(t) {
+  const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t; clock += dt;
+  if (state === 'playing') { let left = dt; while (left > 1e-6 && state === 'playing') { const h = Math.min(left, 1 / 120); game.step(h); left -= h; consume(); } }
+  updateFx(dt); render(); requestAnimationFrame(frame);
+}
+function act() { if (state === 'playing') { Sfx.unlock(); if (game.drop()) consume(); } }
+
+cv.addEventListener('pointerdown', e => { e.preventDefault(); act(); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const go = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown';
+  if (!go) return;
+  const ae = document.activeElement; if (ae && ae.tagName === 'BUTTON') return;
+  e.preventDefault();
+  if (state === 'ready') $('btnStart').click();
+  else if (state === 'over') { if (!$('ovOver').hidden) $('btnAgain').click(); }
+  else act();
+});
+$('btnStart').onclick = () => { Sfx.unlock(); newGame(); };
+$('btnAgain').onclick = () => { Sfx.unlock(); newGame(); };
+const ICON_ON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>';
+const drawIcon = () => { $('btnSound').innerHTML = Sfx.muted ? ICON_OFF : ICON_ON; $('btnSound').setAttribute('aria-pressed', String(!Sfx.muted)); $('btnSound').title = Sfx.muted ? '开启声音' : '关闭声音'; };
+$('btnSound').onclick = () => { Sfx.muted = !Sfx.muted; store.set('xd_mute', Sfx.muted); if (!Sfx.muted) { Sfx.unlock(); setTimeout(() => Sfx.hit(2, false), 60); } drawIcon(); };
+
+drawIcon(); layout(); syncHud();
+addEventListener('resize', layout);
+if (window.ResizeObserver) new ResizeObserver(layout).observe(stage);
+requestAnimationFrame(frame);
+window.__xd = { Engine, get game() { return game; }, get state() { return state; }, newGame, act };
+})();
+</script>
+</body>
+</html>
